@@ -1,0 +1,571 @@
+<!Doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Sam Creative </title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Three.js CDN -->
+  <script src="https://unpkg.com/three@0.152.2/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+
+  <!-- Font Awesome v6 -->
+  <script src="https://kit.fontawesome.com/6a4b6c3a10.js" crossorigin="anonymous"></script>
+<!--style color-->
+  <style>
+    :root {
+      --bg1: #060312;
+      --bg2: #0b1020;
+      --accent1: #95ff6b;
+      --accent2: #7c5cff;
+      --accent3: #2be7a9;
+      --glass: #2a2b2a0f;
+      --glass-2: rgba(255,255,255,0.03);
+      --text: #08bdfa;
+      --muted: rgba(232,238,252,0.65);
+      --lux-glow: 0 0 15px rgba(124,92,255,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: var(--text);
+      background: radial-gradient(900px 600px at 10% 10%, rgba(124,92,255,0.1), transparent),
+                  radial-gradient(700px 400px at 90% 90%, rgba(43,231,169,0.06), transparent),
+                  linear-gradient(180deg, var(--bg1), var(--bg2));
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding-bottom: 160px;
+      scroll-behavior: smooth;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 25px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .avatar {
+      width: 300px; height: 300px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(124,92,255,0.3);
+      background: linear-gradient(135deg,var(--accent1),var(--accent2));
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      background: linear-gradient(90deg,var(--accent2),var(--accent3),var(--accent1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200%;
+      animation: gradientText 2s linear infinite;
+    }
+
+    @keyframes gradientText {
+      from { background-position: 0%; }
+      to { background-position: 200%; }
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 18px;
+      font-weight: 600;
+      position: relative;
+    }
+    nav a:after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -3px;
+      width: 0; height: 2px;
+      background: linear-gradient(90deg,var(--accent2),var(--accent1));
+      transition: width .3s;
+    }
+    nav a:hover:after { width: 100%; }
+    nav a:hover { color: var(--text); }
+
+    main.hero {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 36px;
+      align-items: stretch;
+      margin: 50px auto;
+      max-width: 1200px;
+      padding: 0 0%;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius: 24px;
+      padding: 4px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 50px rgba(3,6,20,0.6);
+      position: relative;
+      transition: transform .6s ease, box-shadow .6s ease;
+    }
+
+    .hero-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(124,92,255,0.35);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 1px 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg,var(--accent3),var(--accent2));
+      color: #260b06;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .hero-left h2 {
+      font-size: 40px;
+      line-height: 1.1;
+      margin: 0% 0 10px;
+      font-family: 'Playfair Display';
+    }
+
+    .hero-left p { color: var(--muted); margin-bottom: 18px; }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all .3s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg,var(--accent2),var(--accent1));
+      color: #061226;
+      box-shadow: var(--lux-glow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 0 30px rgba(124,92,255,0.6);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+    }
+
+    #three-wrap {
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .skills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .skill { background: var(--glass); padding: 10px 16px; border-radius: 999px; color: var(--muted); font-weight: 600; }
+
+    .projects {
+      max-width: 1200px;
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+      gap: 20px;
+      padding: 0 24px;
+    }
+
+    .card {
+      background: linear-gradient(180deg,var(--glass),var(--glass-2));
+      border-radius: 16px;
+      padding: 20px;
+      transition: transform .6s cubic-bezier(.2,.9,.2,1);
+      transform-style: preserve-3d;
+    }
+    .card:hover { transform: translateY(-10px) rotateX(6deg) rotateY(-4deg); }
+
+    .project-title { font-weight: 800; font-size: 18px; margin: 8px 0; }
+    .project-desc { color: var(--muted); font-size: 14px; }
+    .techs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { background: rgba(255,255,255,0.04); padding: 6px 10px; border-radius: 8px; font-weight: 600; font-size: 12px; }
+
+    .testimonials {
+      max-width: 1200px;
+      margin: 80px auto;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .testimonials h3 { font-family: 'Playfair Display'; font-size: 24px; margin-bottom: 20px; }
+    .quote {
+      background: rgba(255,255,255,0.03);
+      border-radius: 20px;
+      padding: 30px;
+      margin: 20px auto;
+      box-shadow: 0 8px 40px rgba(124,92,255,0.2);
+      max-width: 800px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 60px;
+    }
+    .stat { text-align: center; }
+    .stat-number {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(90deg,var(--accent2),var(--accent1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #contact form input, #contact form textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.02);
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      margin-top: 10px;
+    }
+
+    footer { text-align: center; margin-top: 80px; color: var(--muted); }
+
+    @keyframes floaty {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0); }
+    }
+    .floating { animation: floaty 6s ease-in-out infinite; }
+
+    .social-icons {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .social-icons a {
+      color: var(--muted);
+      font-size: 24px;
+      transition: all 0.3s ease;
+    }
+    .social-icons a:hover { transform: scale(1.3); }
+    .social-icons a.youtube:hover { color: #FF0000; text-shadow: 0 0 12px #FF0000; }
+    .social-icons a.tiktok:hover { color: hsl(185, 13%, 83%); text-shadow: 0 0 12px #d2f9fb; }
+    .social-icons a.instagram:hover { color: #C13584; text-shadow: 0 0 12px #C13584; }
+    .social-icons a.linkedin:hover { color: #0077B5; text-shadow: 0 0 12px #0077B5; }
+    .social-icons a.twitter:hover { color: #1DA1F2; text-shadow: 0 0 12px #1DA1F2; }
+
+    /* small responsive adjustments */
+    @media (max-width: 980px) {
+      main.hero { grid-template-columns: 1fr; padding-bottom: 10px; }
+      .avatar { width: 60px; height: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="avatar"><img src="sam tech.jpg" height="100px" alt="Sam Creative"></div>
+      <div>
+        <h1>Sam Creative</h1>
+        <div class="sub" style="color:var(--muted)">Building digital dreams into reality ✨</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#projects">Projects</a>
+      <a href="#about">About</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+  <!-- my skills that i have learned-->
+
+  <main class="hero">
+    <section class="hero-card hero-left">
+      <span class="eyebrow">Self-Taught Software Developer</span>
+      <h2>Design-forward software that scales beautifully.</h2>
+      <p>I craft performant web apps, immersive 3D experiences, and sleek UI systems for brands and startups. Every line of code is guided by elegance and precision.
+        <p>What sets me apart is my dedication to continuous learning and improvement. Technology is ever-evolving, and I thrive on exploring new tools, frameworks, and techniques to stay ahead of the curve.
+      </p>
+      <div class="skills">
+        <div class="skill">HTML</div>
+        <div class="skill">CSS</div>
+        <div class="skill">JavaScript</div>
+         <div class="skill">React</div>
+        <div class="skill">Designing</div>
+        <div class="skill">Problem Solving</div>
+       
+      </div>
+      
+
+      <!-- 🌐 Social Media 3D Hover Icons -->
+<style>
+  .social-icons {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 40px;
+    padding: 20px 0;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  .social-icons .icon-container {
+    position: relative;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    perspective: 800px;
+  }
+
+  .social-icons .icon-container img {
+    width: 70px;
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+
+  .social-icons .icon-text {
+    position: absolute;
+    bottom: -30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(15px);
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 1px;
+    opacity: 0;
+    transition: all 0.4s ease;
+  }
+
+  .social-icons .icon-container:hover img {
+    transform: rotateY(15deg) rotateX(10deg) scale(1.2);
+    animation: bounce 0.6s ease;
+  }
+
+  .social-icons .icon-container:hover .icon-text {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @keyframes bounce {
+    0% { transform: translateY(0) scale(1.1); }
+    50% { transform: translateY(-8px) scale(1.2); }
+    100% { transform: translateY(0) scale(1.2); }
+  }
+
+  /* Platform glow colors */
+  .instagram:hover img { filter: drop-shadow(0 0 20px #ff0099); }
+  .instagram:hover .icon-text { color: #ff66cc; text-shadow: 0 0 15px #ff0099; }
+
+  .twitter:hover img { filter: drop-shadow(0 0 20px #1DA1F2); }
+  .twitter:hover .icon-text { color: #1DA1F2; text-shadow: 0 0 15px #1DA1F2; }
+
+  .tiktok:hover img { filter: drop-shadow(0 0 20px hsl(120, 5%, 92%)); }
+  .tiktok:hover .icon-text { color: hsl(340, 16%, 96%); text-shadow: 0 0 15px hsl(0, 0%, 25%); }
+
+  .youtube:hover img { filter: drop-shadow(0 0 20px #FF0000); }
+  .youtube:hover .icon-text { color: #FF0000; text-shadow: 0 0 15px #FF0000; }
+
+  .linkedin:hover img { filter: drop-shadow(0 0 20px #0077B5); }
+  .linkedin:hover .icon-text { color: #f7fbfd; text-shadow: 0 0 15px #0077B5; }
+</style>
+<br>
+<!--all my accounts-->
+<div class="cta-row" style="margin-left:18px;display:flex;gap:10px; text-align: end;">
+        <button class="btn btn-primary">Let's collaborate</button>
+      
+      </div>
+    </section>
+    <article class="hero-card hero-left">
+   <aside>
+       <h1 style="font-family:'Playfair Display';font-size:45px;text-align:center;margin-bottom:20px;">Sam Creative-.</h1>
+       <h2 style="font-family:'Playfair Display';font-size:25px;text-align:center;margin-bottom:20px; color: #c7c6c7;"> Nakuru,Kenya.</h2>
+   </aside>
+   </article>
+  </main>
+<br>
+  <section id="projects">
+    <h1 style="font-family:'Playfair Display';font-size:35px;text-align:center;margin-bottom:20px;">Featured Projects</h1>
+    <div class="projects">
+      <article class="card">
+        <div>
+          <div class="project-eyebrow">Web Design & Development</div>
+          <div class="project-title">Code Analytics</div>
+          <div class="project-desc">I use HTML , CSS & JavaScript to create modern, responsive, and visually appealing websites that help businesses grow online. I blend creativity with clean code to turn ideas into digital experiences.</div>
+          <div class="techs">
+            <div class="chip">HTML</div><div class="chip">CSS</div><div class="chip">JavaScript</div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <div class="project-eyebrow"> Visual Design</div>
+          <div class="project-title">building luxury</div>
+          <div class="project-desc">I focus on Principles and Tools that create cinematic and animated outcome. I focus on creating visuals for marketing and social media. Designing is my Ispiration</div>
+          <div class="techs">
+            <div class="chip">Figma</div><div class="chip">Chat gpt</div>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <div>
+          <div class="project-eyebrow">Problem Solving</div>
+          <div class="project-title">Techie BuGs</div>
+          <div class="project-desc">I collaborate with other developers and help the beginners in achieving the level of performance. I'm dedicated to learning, creating, and helps brands stand out with unique designs and interactive websites.</div>
+          <div class="techs">
+            <div class="chip">Curiosity</div><div class="chip">Consistency</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+  
+<!-- what my clients have said since i started working-->
+  <section id="testimonials" class="testimonials">
+    <h1 style="font-family:'Playfair Display';font-size:35px;text-align:center;margin-bottom:20px;">What client says</h1>
+    <div class="quote">“Sam took our concept and turned it into a living digital experience. The UI is flawless, and the performance is unmatched.” — <b>Sol Tech Kenya</b></div>
+    <div class="quote">“His passion for perfection shows in every pixel. I’ve worked with many developers, but Sam is truly next-level.” — <b>E-commerce owner, Benard</b></div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-number" id="projectsCount">4</div>
+        <div class="sub" style="color:lab(53.35% 10.46 -60.93) ;">Projects Completed</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number" id="clientsCount">2</div>
+        <div class="sub" style="color:lab(53.35% 10.46 -60.93) ;">Happy Clients</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number" id="yearsCount">1</div>
+        <div class="sub" style="color:lab(53.35% 10.46 -60.93);">Years of Experience</div>
+      </div>
+    </div>
+  </section>
+<!-- my journey as a self taught Software Developer-->
+  <section id="about" style="max-width:900px;margin:60px auto;padding:0 24px;">
+    <div class="hero-card">
+      <h3 style="font-family:'Playfair Display';font-size:24px; color: lab(55.45% 84.15 -61.19);">About Me</h3>
+      <p style="color:var(--muted);line-height:1.7;margin-top:12px;">
+        I’m a self-taught software developer with a passion for creating digital experiences that inspire. My journey started with curiosity — exploring how design meets logic to shape the future.  
+        <br><br>
+        Every project I build is a story of exploration, creativity, and growth. From small startups to global clients, I aim to craft work that feels intuitive, delightful, and timeless.  
+        <br><br>
+        Being self-taught taught me resilience — to solve problems creatively, adapt quickly, and always keep learning. My philosophy is simple: blend art with technology to make magic happen.
+        <br><br>
+        As a developer and a designer, you can't grow without been Consistent. Trust me when i tell you,Consistency will beat talent.
+        <br><br>
+  
+      </p>
+      <button class="btn btn-ghost" style="border-color: hsl(244, 98%, 48%); font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serifs; color:lab(55.45% 84.15 -61.19)">I Promise Less, I Deliver More</button>
+    </div> 
+<div class="social-icons">
+  <div class="icon-container instagram">
+    <img src="6C545192-1480-4950-9297-3CBDC2C0AFA5_1_105_c.jpeg" alt="Instagram Logo">
+    <span class="icon-text">@sam.creative-.</span>
+  </div>
+
+  <div class="icon-container twitter">
+    <img src="Logo-Twitter-icon-transparent-PNG.png" alt="Twitter Logo">
+    <span class="icon-text">@sam.creative-.</span>
+  </div>
+
+  <div class="icon-container tiktok">
+    <img src="tiktok (1).png" alt="TikTok Logo">
+    <span class="icon-text">@tech.cre</span>
+  </div>
+
+  <div class="icon-container youtube">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b8/YouTube_Logo_2017.svg" alt="YouTube Logo">
+    <span class="icon-text">@sam creative</span>
+  </div>
+
+  <div class="icon-container linkedin">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/8/81/LinkedIn_icon.svg" alt="LinkedIn Logo">
+    <span class="icon-text">@sam creative</span>
+  </div>
+  <br>
+  
+    <!-- Social intagram de8 -->
+    <div class="social-icons">
+      <a href="https://www.youtube.com/" target="_blank" class="social youtube"><i class="fa-brands fa-youtube"></i></a>
+      <a href="https://www.tiktok.com/" target="_blank" class="social tiktok"><i class="fa-brands fa-tiktok"></i></a>
+      <a href="https://www.instagram.com/" target="_blank" class="social instagram"><i class="fa-brands fa-instagram"></i></a>
+      <a href="https://www.linkedin.com/" target="_blank" class="social linkedin"><i class="fa-brands fa-linkedin"></i></a>
+      <a href="https://twitter.com/" target="_blank" class="social twitter"><i class="fa-brands fa-twitter"></i></a>
+      <br>
+      <button class="btn btn-primary">Follow for more</button>
+    </div>
+  </section>
+
+  <!-- Contact section (fixed, single, Gmail + success popup) -->
+  <section id="contact" style="max-width:900px;margin:60px auto;padding:0 24px;">
+    <div class="hero-card">
+      <h3 style="font-family:'Playfair Display';font-size:24px;">Contact</h3>
+      <p class="sub">Interested in collaboration? Let’s make something extraordinary.</p>
+
+      <form id="contactForm">
+        <input type="text" id="name" placeholder="Your Name" required>
+        <input type="email" id="email" placeholder="Email Address" required>
+        <textarea id="project" placeholder="Describe your project" required></textarea>
+        <button class="btn btn-primary" type="submit" style="margin-top:10px;">Send Message</button>
+      </form>
+
+      <div id="successMessage" style="display:none; margin-top:15px; color:#95ff6b; font-weight:600; text-align:center; transition:opacity 0.5s ease;">
+        ✅ Message ready! Gmail has opened — check your new tab.
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align:center; padding:40px 0; color:var(--muted);">
+    © 2025 Sam Creative. Let's Work together✨.
+  </footer>
+
+  <script>
+    // Contact form: open Gmail compose + show success message
+    (function() {
+      const form = document.getElementById('contactForm');
+      const successMessage = document.getElementById('successMessage');
+
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const email = document.getElementById('email').value;
+        const project = document.getElementById('project').value;
+
+        const gmailLink = 'https://mail.google.com/mail/?view=cm&fs=1&to=smugbaby00@gmail.com'
+                        + '&su=' + encodeURIComponent('New Project Inquiry from ' + name)
+                        + '&body=' + encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\nProject Details: ' + project);
+
+        window.open(gmailLink, '_blank');
+
+        // Show success message
+        successMessage.style.display = 'block';
+        successMessage.style.opacity = '1';
+
+        // Hide after 6 seconds with a fade
+        setTimeout(() => {
+          successMessage.style.opacity = '0';
+          setTimeout(() => { successMessage.style.display = 'none'; }, 500);
+        }, 6000);
+      });
+    })();
+  </script>
+
+</body>
+</html>
